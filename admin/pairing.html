@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lan="en">
+    <head>
+        <title>CARING VILLAGE</title>
+        <meta charset="utf-8">
+        <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+        <meta http-equiv="Pragma" content="no-cache" />
+        <meta http-equiv="Expires" content="0" />
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <script src="js/config.js?_=20200914"></script>
+        <script src="js/jquery.3.3.1.min.js"></script>
+        <script src="js/jquery-ui.min.js"></script>
+
+        <script>
+            window.dataLayer = window.dataLayer || [];
+            function gtag(){dataLayer.push(arguments);}
+            gtag('js', new Date());
+    
+            gtag('config', 'UA-1514022-41');
+        </script>
+
+        <!-- <link rel="stylesheet" href="css/thevillage.css"> -->
+        <style>
+            .blue-nav {
+                background-color: #056d9f !important;
+                border-bottom: 1px solid #cdcdcd;
+            }
+
+            .persistent-button {
+                position: absolute;
+                right: 10px;
+                top: 10px;
+            }
+
+            .persistent-button button.header-btn {
+                position: relative;
+                background: #0c587d;
+                border: 1px solid currentColor;
+                font-size: 15px;
+                color: #FFFFFF;
+                padding: 7px 20px;
+                cursor: pointer;
+                -webkit-transition: background-color .28s ease,color .28s ease,-webkit-box-shadow .28s ease;
+                transition: background-color .28s ease,color .28s ease,-webkit-box-shadow .28s ease;
+                transition: background-color .28s ease,color .28s ease,box-shadow .28s ease;
+                transition: background-color .28s ease,color .28s ease,box-shadow .28s ease,-webkit-box-shadow .28s ease;
+                overflow: hidden;
+                -webkit-box-shadow: 0 2px 2px 0 rgba(0, 0, 0, 0.14), 0 3px 1px -2px rgba(0, 0, 0, 0.2), 0 1px 5px 0 rgba(0, 0, 0, 0.12);
+                box-shadow: 0 2px 2px 0 rgba(0, 0, 0, 0.14), 0 3px 1px -2px rgba(0, 0, 0, 0.2), 0 1px 5px 0 rgba(0, 0, 0, 0.12);
+                border-radius: 25px;
+            }
+
+            .persistent-button button.header-btn.signup {
+                font-size: 13px;
+                border-radius: 15px;
+            }
+            @media (min-width: 768px) {
+                .show-for-mobile {
+                    display: none;
+                }
+            }
+                
+        </style>
+        <link rel="stylesheet" href="css/bootstrap.min.css">
+        <link rel="stylesheet" href="vendor/bootstrap-select/css/bootstrap-select.min.css">
+        <link rel="stylesheet" href="css/pairing.css">
+        <script src="js/popper.min.js"></script>
+        <script src="js/bootstrap.min.js"></script>
+        <script src="vendor/bootstrap-select/js/bootstrap-select.min.js"></script>
+        <script src="js/pairing.js?_=2020091402"></script>
+        <!-- <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-select@1.13.14/dist/css/bootstrap-select.min.css"> -->
+        <!-- <script src="https://cdn.jsdelivr.net/npm/bootstrap-select@1.13.14/dist/js/bootstrap-select.min.js"></script> -->
+    </head>
+    <body>
+        <header class="fixed-top">
+            <nav class="navbar navbar-expand-md navbar-dark blue-nav">
+                <a class="navbar-brand" href="index.html">The Village Admin</a>
+                <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="collapse navbar-collapse" id="navbarCollapse">
+                  <ul class="navbar-nav mr-auto">
+                    <li class="nav-item show-for-mobile privateonly">
+                      <a class="nav-link" onclick="logout()">Logout</a>
+                    </li>
+                  </ul>
+                </div>
+            </nav>
+            <div class="persistent-button">
+              <button class="header-btn signup privateonly" type="button" onclick="logout()"><span>Logout </span> </button>
+            </div>
+        </header>
+        <div id="content" style="padding-top: 60px">
+            <div class="container">
+                <h4>Youth - Guide List</h4>
+                <div class="row" id="pairing-list-header">
+                    <div class="col-md-8">
+                        <div class="row">
+                            <div class="col-md-3">Name</div>
+                            <div class="col-md-3">Sign Up Date</div>
+                            <div class="col-md-2">Status</div>
+                            <div class="col-md-4">Guide Name</div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="row">
+                            <div class="col-md-6">Goals</div>
+                            <div class="col-md-6"></div>
+                        </div>
+                    </div>
+                </div>
+                <hr color="#6E6E6E"/>
+                <div class="list-container accordion" id="pairing-list-body">
+                    Loading...
+                </div>
+            </div> 
+        </div>
+
+        <div id="match-details-modal" class="modal" role="dialog"  data-backdrop="false" tabindex="-1">
+            <div class="modal-dialog modal-dialog-centered modal-lg">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <div class="row">
+                            <div class="col-md-12">Interest Match</div>
+                            <a href="#" class="close"><svg data-dismiss="modal" id="x" width="1em" height="1em" viewBox="0 0 16 16" class="" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+                                <path fill-rule="evenodd" d="M8 15A7 7 0 1 0 8 1a7 7 0 0 0 0 14zm0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16z"/>
+                                <path fill-rule="evenodd" d="M11.854 4.146a.5.5 0 0 1 0 .708l-7 7a.5.5 0 0 1-.708-.708l7-7a.5.5 0 0 1 .708 0z"/>
+                                <path fill-rule="evenodd" d="M4.146 4.146a.5.5 0 0 0 0 .708l7 7a.5.5 0 0 0 .708-.708l-7-7a.5.5 0 0 0-.708 0z"/>
+                                </svg></a>
+                            </div>
+                        </div>
+                    <div class="modal-body">
+                        <div class="row header bordered">
+                            <div class="col-md-2">Attributes</div>
+                            <div class="col-md-4">Guide's Interest</div>
+                            <div class="col-md-4">Youth's Interest</div>
+                            <div class="col-md-2 text-center">Score</div>
+                        </div>
+                        <div class="row section">
+                            <div class="col-md-12 match-attributes">
+                                <div class="text-center">Loading...</div>
+                                <!-- <div class="row bordered">
+                                    <div class="col-md-2">Hobbies</div>
+                                    <div class="col-md-4" class="hobbies guide">Cooking, Travel, Photography, Adventures</span><br>Others: <span class="matching">Automobiles, Technology</span></div>
+                                    <div class="col-md-4" class="hobbies youth"><span class="matching">Cooking, Travel, Photography, Adventures</span><br>Others: <span class="matching">Automobiles, Technology,</span><span class="no-match"> Scuba diving</span></div>
+                                    <div class="col-md-2">6/7</div>
+                                </div> -->
+                            </div>
+                        </div>
+                        <div class="row section">
+                            <div class="col-md-12 match-filters">
+                                <div class="text-center">Loading...</div>
+                                <!-- <div class="row bordered">
+                                    <div class="col-md-2">Must have</div>
+                                    <div class="col-md-4"></div>
+                                    <div class="col-md-4"><span class="matching">Christian, Cooking, Travel, Photography, Perspiciatis, Laudantium, Lorem, Voluptate, Explicabo, Ipsum, Architecto</span></div>
+                                    <div class="col-md-2">Pass</div>
+                                </div> -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="d-flex justify-content-center">
+            <div id="error-message" class="alert alert-danger" style="display: none;"></div>
+        </div>
+
+        <!--
+        ####################################
+        START - Footer
+        ####################################
+        -->
+        <footer id="footer">
+
+        </footer><!-- footer -->
+        <div class="bottombar">
+            <div class="container">
+                <div class="row">
+                    <div class="col-md-12">
+                        <span class="copyright">© The Village 2020. All rights reserved.</span>
+                        <!--<i><img src="images/credit-cards.png" alt=""></i>-->
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!--
+        ####################################
+        END - Footer
+        ####################################
+        -->
+        <script>
+            function deleteCookie(name) {
+            document.cookie = name+"=; Path=/; Expires=Thu, 01 Jan 1970 00:00:01 GMT;";
+            }
+
+            function logout(event) {
+            if (event) {
+                event.preventDefault();
+            }
+            deleteCookie("session");
+            window.location.href = "/loginform.html";
+            }
+            (function(){
+                try{
+                    let year = (new Date()).getFullYear();
+                    let el = document.getElementsByClassName('copyright');
+                    console.log("El", el)
+                    for(var i =0; i<el.length; i++) {
+                        el[i].innerText = '© The Village '+year+'. All rights reserved.';
+                    }
+                } catch (e){
+                    console.error("error hile updating copyright: ", e)
+                }
+            })()
+        </script>
+    </body>
+</html>

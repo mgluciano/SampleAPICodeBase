@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <style>
+    table, th, td {
+      border: 1px solid black;
+    }
+  </style>
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
+  <meta name="robots" content="noindex, follow">
+  <script src="js/config.js?_=20200914"></script>
+  <script src="js/jquery.3.3.1.min.js"></script>
+  <script src="js/jquery-ui.min.js"></script>
+
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+
+        gtag('config', 'UA-1514022-41');
+    </script>
+
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="" />
+    <meta name="keywords" content="" />
+    <title>The Village Admin</title>
+    <link rel="icon" href="images/fav.png" type="image/png" sizes="16x16">
+
+    <link rel="stylesheet" href="css/main.min.css">
+    <link rel="stylesheet" href="css/strip.css">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/color.css">
+    <link rel="stylesheet" href="css/responsive.css">
+    <link rel="stylesheet" href="css/thevillage.css">
+
+    <style>
+        .btn.scroll-to {
+            background-color: #10cd08;
+        }
+    </style>
+
+    <!--
+    ####################################
+    START Form Script
+    ####################################
+    -->
+    <script type="text/javascript">
+        var vr_results="";
+        var ep_results="";
+        function deleteCookie(name) {
+          document.cookie = name+"=; Path=/; Expires=Thu, 01 Jan 1970 00:00:01 GMT;";
+        }
+
+        function logout(event) {
+          if (event) {
+            event.preventDefault();
+          }
+          deleteCookie("session");
+          window.location.href = "/loginform.html";
+        }
+
+        function readCookie(name) {
+            var nameEQ = name + "=";
+            var ca = document.cookie.split(';');
+            for(var i=0;i < ca.length;i++) {
+                var c = ca[i];
+                while (c.charAt(0)==' ') c = c.substring(1,c.length);
+                if (c.indexOf(nameEQ) == 0) return c.substring(nameEQ.length,c.length);
+            }
+            return null;
+        }
+
+        function downloadGuideList() {
+          window.location.href = api_domain+"/guide/infolist/csv?Authorization="+readCookie('session');
+        }
+
+        function downloadYouthList() {
+          window.location.href = api_domain+"/youth/infolist/csv?Authorization="+readCookie('session');
+        }
+
+        function downloaGuideYouthList() {
+          window.location.href = api_domain+"/pairing/guide/csv?Authorization="+readCookie('session');
+        }
+
+        function loadVideoList() {
+          $.get(api_domain+'/video')
+              .then(function(response){
+                showVideoList(response.data || []);
+              }, function(err){
+                $("#video-message").html('<b>Error Recieved. Redirecting to Login</b>');
+                // setTimeout(() => {
+                //   window.location.href = "/loginform.html"
+                // }, 3000);
+              });
+        }
+
+        function showVideoList(videos) {
+          var $table = document.getElementById('video-table');
+          if ( ! videos || ! videos.length) {
+            $table.innerHTML = "No Videos Available";
+          }
+          var html = "";
+          for(var l=videos.length, i=0; i<l; i++) {
+            var video = videos[i];
+            if (i==0) {
+              html += '<tr><th>Id</th><th>YouTube Id</th><th>Action</th></th>';
+            }
+            html = html + '<tr>'
+              + '<td>'+video.id+'</td>'
+              + '<td class="v-slug">'+video.slug+'</td>'
+              + '<td><span vid="'+video.id+'" class="close px-3 text-danger" title="delete">X<span></td>'
+              + "</tr>";
+          }
+          $table.innerHTML = html;
+        }
+
+        function getYoutubeVideoId(url){
+          if (url.indexOf("http") == 0) {
+            var regExp = /^.*((youtu.be\/)|(v\/)|(\/u\/\w\/)|(embed\/)|(watch\?))\??v?=?([^#&?]*).*/;
+            var match = url.match(regExp);
+            return (match&&match[7].length==11)? match[7] : false;  
+          }
+          return url;
+        }
+
+        function addVideo($btn) {
+            showVideoError("");
+            var YTVideoId = getYoutubeVideoId($('#video-slug').val());
+            if ( ! YTVideoId || ! YTVideoId.length) {
+              showVideoError("Invalid Video");
+              return;
+            }
+
+            $.ajax({
+              url: api_domain+"/video",
+              type: 'POST',
+              data: {
+                'id':-1,
+                'slug': YTVideoId,
+              },
+              headers: {'Authorization': readCookie('session')}
+            }).done(function(response) {
+                console.log(response);
+                if (response.success) {
+                  $('#video-slug').val('');  
+                  loadVideoList();
+                } else {
+                  showVideoError(response.message);
+                }
+              })
+              .fail(function(err) {
+                showVideoError("An error occurred");
+              });
+        }
+
+        function showVideoError(message) {
+          document.getElementById('video-message').innerHTML = message;
+        }
+
+        function deleteVideo(id, el) {
+          showVideoError("");
+          var $row = $(el).parents('tr');
+          console.log("deleteVideo", id, el, $row);
+          $.ajax({
+            'type': 'DELETE',
+            'url': api_domain+'/video/'+id,
+            headers: {'Authorization': readCookie('session')}
+          }).done(function(response) {
+              console.log("DONE", $row, response);
+              if (response.success) {
+                $row.remove();  
+              } else {
+                showVideoError(response.message);
+              }
+            })
+            .fail(function(jqXHR, textStatus, error) {
+              console.error(jqXHR, textStatus, error);
+              showVideoError('Error Occurred: '+textStatus);
+            });
+        }
+
+
+        $(document).ready(function(){
+          //$("#csrfdiv").append('<input value="'+readCookie('csrftoken')+'" type="hidden" name="csrftoken" id="hid"/>');
+          var session = readCookie('session')
+          var checkExist = setInterval(function() {
+             if ($('#the-canvas').length) {
+                console.log("Exists!");
+                clearInterval(checkExist);
+              }
+          }, 100);
+
+
+          $("#ReportCont").hide();
+
+          $("#EPrefReportCont").hide();
+
+          $("#VillagerReport").click(function(e){
+            //alert(session);
+
+            event.preventDefault();
+            var XHR = new XMLHttpRequest();
+            var urlEncodedData = "";
+            var urlEncodedDataPairs = [];
+            urlEncodedData=encodeURIComponent("Authorization") + '=' + encodeURIComponent(session);
+
+            // Setup our listener to process completed requests
+            XHR.onload = function () {
+
+                // Process our return data
+                if (XHR.status >= 200 && XHR.status < 300) {
+
+                    //alert('Runs when Auth is successful');
+                    //  var results = jQuery.parseJSON(XHR.response);
+                    vr_results=jQuery.parseJSON(XHR.response);
+                    $("#v_table").html('');
+                    //(results,ct,hid,sid)
+                    CreateTable("v_table");
+                    $("#HideVillagerReport").text("Hide Villager Report");
+                    $("#ReportCont").show();
+                    $("#HideVillagerReport").click(function(e){
+                      if($("#HideVillagerReport").text() == "Hide Villager Report") {
+                        $("#HideVillagerReport").text("UnHide Villager Report");
+                        $("#ReportCont").hide();
+                      }else{
+                        $("#HideVillagerReport").text("Hide Villager Report");
+                        $("#ReportCont").show();
+                      }
+                    });
+                } else if (XHR.status >= 400 && XHR.status < 500) {
+                    //alert("Runs when it's not");
+                    window.location.href = "/loginform.html"
+
+                } else if (XHR.status >= 500) {
+                    //alert("Runs when form is a duplicate ");
+                    window.location.href = "/loginform.html"
+
+                    //$("#message").html('<b>Form already submitted please re-visit the page and Try again</b>');
+                    $('#messageModalLongTitle').addClass('redText').html('Form already submitted, Try again');
+                    $('.modal-body').html('It looks like this form has already been submitted once. If you want to make a new submission, reload the page and fill out the form again.');
+                    $('.modalRedirectButton').hide();
+                    $('.modalReloadButton').show();
+                    $('#messageModal').modal();
+
+                    //alert("Form already submitted please re-visit the page and Try again");
+                } else{
+                  window.location.href = "/loginform.html"
+
+                    //alert("Runs when undefined error Suggest user retries");
+                    //$("#message").html('<b>Error Received</b>')
+                    //alert(xhr.responseText);
+                    $('#messageModalLongTitle').addClass('redText').html('There was an Error');
+                    $('.modal-body').html('It looks like there was an error when submitting your form. Please try again and check all fields for correct values.');
+                    $('.modalRedirectButton').hide();
+                    $('.modalReloadButton').show();
+                    $('#messageModal').modal();
+                }
+
+            };
+
+            XHR.onerror = function (e) {
+                $("#message").html('<b>Error Recieved</b>')
+                window.location.href = "https://admin.thecaringvillage.org/loginform.html"
+
+
+            };
+
+            // Set up our request
+            //XHR.open('GET', 'https://api.thecaringvillage.org/villagers');
+
+            //XHR.open('GET', 'https://localhost:/villagers?'+urlEncodedData);
+            XHR.open('GET', api_domain+'/villagers?'+urlEncodedData);
+            // Add the required HTTP header for form data POST requests
+            XHR.setRequestHeader('Content-Type', 'application/x-www-form-urlencoded');
+
+            // Finally, send our data.
+            XHR.send();
+
+
+          });// End of Button Click
+
+          $("#EPrefReport").click(function(e){
+            //alert(session);
+
+            event.preventDefault();
+            var XHR = new XMLHttpRequest();
+            var urlEncodedData = "";
+            var urlEncodedDataPairs = [];
+            urlEncodedData=encodeURIComponent("Authorization") + '=' + encodeURIComponent(session);
+
+            // Setup our listener to process completed requests
+            XHR.onload = function () {
+
+                // Process our return data
+                if (XHR.status >= 200 && XHR.status < 300) {
+
+                    ep_results=jQuery.parseJSON(XHR.response);
+                    $("#ep_table").html('');
+                    //(results,ct,hid,sid)
+                    //CreateTable(ep_results,"ep_table");
+                    CreateTable("ep_table");
+                    $("#EPrefReportCont").show();
+                    $("#HideEPrefReportCont").text("Hide Email Pref Report");
+
+                    $("#HideEPrefReportCont").click(function(e){
+                      if($("#HideEPrefReportCont").text() == "Hide Email Pref Report") {
+                        $("#HideEPrefReportCont").text("UnHide Email Pref Report");
+                        $("#EPrefReportCont").hide();
+                      }else{
+                        $("#HideEPrefReportCont").text("Hide Email Pref Report");
+                        $("#EPrefReportCont").show();
+                      }
+                    });
+
+                } else if (XHR.status >= 400 && XHR.status < 500) {
+                    //alert("Runs when it's not");
+                    window.location.href = "https://admin.thecaringvillage.org/loginform.html"
+
+                } else if (XHR.status >= 500) {
+                    //alert("Runs when form is a duplicate ");
+                    window.location.href = "https://admin.thecaringvillage.org/loginform.html"
+
+                    //$("#message").html('<b>Form already submitted please re-visit the page and Try again</b>');
+                    $('#messageModalLongTitle').addClass('redText').html('Form already submitted, Try again');
+                    $('.modal-body').html('It looks like this form has already been submitted once. If you want to make a new submission, reload the page and fill out the form again.');
+                    $('.modalRedirectButton').hide();
+                    $('.modalReloadButton').show();
+                    $('#messageModal').modal();
+
+                    //alert("Form already submitted please re-visit the page and Try again");
+                } else{
+                    //alert("Runs when undefined error Suggest user retries");
+                    //$("#message").html('<b>Error Received</b>')
+                    //alert(xhr.responseText);
+                    window.location.href = "https://admin.thecaringvillage.org/loginform.html"
+
+                    $('#messageModalLongTitle').addClass('redText').html('There was an Error');
+                    $('.modal-body').html('It looks like there was an error when submitting your form. Please try again and check all fields for correct values.');
+                    $('.modalRedirectButton').hide();
+                    $('.modalReloadButton').show();
+                    $('#messageModal').modal();
+                }
+
+            };
+
+            XHR.onerror = function (e) {
+                $("#message").html('<b>Error Recieved</b>')
+                window.location.href = "/loginform.html"
+
+            };
+
+            // Set up our request
+            XHR.open('GET', api_domain+'/admin/emailpref?'+urlEncodedData);
+
+            //XHR.open('GET', 'http://localhost:8080/admin/emailpref?'+urlEncodedData);
+
+            // Add the required HTTP header for form data POST requests
+            XHR.setRequestHeader('Content-Type', 'application/x-www-form-urlencoded');
+
+            // Finally, send our data.
+            XHR.send();
+
+
+          });// End of Button Click
+
+          $("#pull-video-list").click(function(e){
+            event.preventDefault();
+            $list = $('#video-list');
+            if ($list.is(':hidden')) {
+              $list.show();
+              loadVideoList();  
+            } else {
+              $list.hide();
+            }
+          });
+
+          $("#video-table").on('click', '.close', function(e){
+            e.preventDefault();
+            var id = this.getAttribute('vid');
+            if (confirm("Are you sure you want to delete video '"+id+"'?")) {
+              deleteVideo(id, $(this)); 
+            }
+          });
+
+          $('#add-video').on('click', function(e){
+            e.preventDefault()
+            addVideo($(this));
+          })
+        }); // End of Document Ready
+        // Create Table based On Table ID
+        function CreateTable(tbl) {
+          var head = "";
+          var str = "";
+          var ct = 0;
+          var id =0;
+          var results;
+          var clss= "SortColHead"+tbl;
+          if (tbl == 'ep_table') {
+            results=ep_results;
+          }else{
+            results=vr_results;
+          }
+          $.each(results, function(i, row){
+            str = str+'<tr>';
+            $.each(row, function(index, field){
+              id++;
+              if(ct==0){
+                head = head+'<th id="s'+id+'" class="'+clss+'">'+index+'</th>';
+              }
+              str = str+'<td>'+field+'</td>';
+            });
+            ct++;
+            str = str+'</tr>';
+          });
+          // Add Head And Row To Table
+          eval('$("#'+tbl+'").html(\'<tr>'+head+'</tr>")\');');
+          eval('$("#'+tbl+'").append(\''+str+'\');');
+
+          // Dynamically Create Listener using Specified Table ID to Derive Class
+          eval('$(".'+clss+'").click(function(e){CreateTable(SortObject($(this).text(),"'+tbl+'"));});');
+        }
+
+        // Simple Sort Function for objects based on provided field
+        function SortObject(field,tbl) {
+          var results;
+          if (tbl == 'ep_table') {
+            results=ep_results;
+          }else{
+            results=vr_results;
+          }
+
+          results.sort(function(a,b) {
+              return (a[field] > b[field]) ? 1 : ((a[field] < b[field]) ? -1 : 0);
+          });
+          if (tbl == 'ep_table') {
+            ep_results=results;
+          }else{
+            vr_results=results;
+          }
+          return tbl
+        }
+
+
+
+    </script>
+    <!--
+    ####################################
+    END Form Script
+    ####################################
+    -->
+</head>
+<body class="home-page">
+
+<header class="fixed-top">
+    <nav class="navbar navbar-expand-md navbar-dark blue-nav">
+        <a class="navbar-brand" href="index.html">The Village Admin</a>
+        <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarCollapse">
+          <ul class="navbar-nav mr-auto">
+            <li class="nav-item show-for-mobile privateonly">
+              <a class="nav-link" onclick="logout()">Logout</a>
+            </li>
+          </ul>
+        </div>
+    </nav>
+    <div class="persistent-button">
+      <button class="header-btn signup privateonly" type="button" onclick="logout()"><span>Logout </span> </button>
+    </div>
+</header>
+    <section id="hm_solution" style="padding-top: 40px">
+        <div class="gap60">
+          <div class="row ml-1 mb-2">
+            <div class="col">
+              <button onclick="downloadGuideList();" class="btn btn-primary mr-1">Download Guide List</button>
+              <button onclick="downloadYouthList();" class="btn btn-primary">Download Youth List</button>
+            </div>
+            <div class="col">
+              <button onclick="downloaGuideYouthList();" class="btn btn-primary">Download Guide Matching</button>
+              <a class="btn btn-primary" href="/pairing.html">View Youth - Guide Matching</a>
+            </div>
+          </div>
+          <div class="row">
+            <button id='VillagerReport' class='col-lg-7'  type="button">Pull Villager Report</button>
+            <button id='HideVillagerReport' class='col-lg-3'  type="button"></button>
+          </div>
+            <div id="ReportCont" class="container" >
+                <div class="row">
+                    <div class="col-lg-12">
+                        <div class="about-winku">
+
+                            <h5 class="f-title bigger-subtitle">Current List of Villagers</h5>
+                            <h5 class="bigger-subtitle" style="font-size: 18px; line-height: 24px">Below is a complete list of current villagers</h5>
+                            <p id="villagerdata" class="col-lg-5">
+                              <table id="v_table">
+                              </table>
+                            </p>
+
+                        </div>
+                    </div>
+                    <!--<div class="col-lg-12">-->
+                    <!--<p class="padding-bottom-20">This crisis results in massive societal costs, financial and human. Clearly,-->
+                    <!--something more is needed. What’s remarkable is that this “something more” can be easily achieved if we all pitch in...just a little.</p>-->
+                    <!--<div style="padding-left: 10px">-->
+                        <!--<a href="the-challenge.html" class="main-btn" title="">More on the Challenges <i class="fa fa-angle-double-right" aria-hidden="true"></i></a>-->
+                    <!--</div>-->
+                    <!--</div>-->
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section style="padding-top: 40px">
+        <div class="gap60">
+          <div class="row">
+            <button id='EPrefReport' class='col-lg-7'  type="button">Pull Email Preference</button>
+            <button id='HideEPrefReportCont' class='col-lg-3'  type="button"></button>
+          </div>
+            <div id="EPrefReportCont" class="container" >
+                <div class="row">
+                    <div class="col-lg-12">
+                        <div >
+                            <h5 class="f-title bigger-subtitle">Email Preference</h5>
+                            <h5 class="bigger-subtitle" style="font-size: 18px; line-height: 24px">Complete List of Current Email Preferences</h5>
+                            <p id="emailprefdata" class="col-lg-5">
+                              <table id="ep_table">
+                              </table>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section style="padding-top: 40px">
+      <div class="gap60">
+        <div class="row">
+          <button id='pull-video-list' class='col-lg-7'  type="button">Pull Video List</button>
+          <button id='hide-video-list' class='col-lg-3'  type="button"></button>
+        </div>
+          <div id="video-list" class="container" style="display: none;" >
+              <div class="row">
+                  <div class="col-lg-12">
+                      <div >
+                          <h5 class="f-title bigger-subtitle">Video List</h5>
+                          <h5 class="bigger-subtitle" style="font-size: 18px; line-height: 24px">Complete List of Videos</h5>
+                          <p class="col-lg-5">
+                            <div class="form-inline">
+                              <label for="video-slug" class="mr-3"><strong>New Video:</strong></label>
+                              <input type="text" class="form-control inline" id="video-slug" placeholder="Youtube Video Id">
+                              <button id="add-video" type="submit" class="mx-3 btn btn-primary inline">Add</button>
+                            </div>
+                            <div id="video-message" class="text-danger"></div>
+                            <table id="video-table" class="mt-5">
+                            </table>
+                          </p>
+                      </div>
+                  </div>
+              </div>
+          </div>
+      </div>
+  </section>
+
+
+
+
+    <!--
+    ####################################
+    START - Footer
+    ####################################
+    -->
+    <footer id="footer">
+
+    </footer><!-- footer -->
+    <div class="bottombar">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-12">
+                    <span class="copyright">© The Village 2020. All rights reserved.</span>
+                    <!--<i><img src="images/credit-cards.png" alt=""></i>-->
+                </div>
+            </div>
+        </div>
+    </div>
+    <!--
+    ####################################
+    END - Footer
+    ####################################
+    -->
+
+</div>
+<script>
+  (function(){
+		try{
+			let year = (new Date()).getFullYear();
+			let el = document.getElementsByClassName('copyright');
+			console.log("El", el)
+			for(var i =0; i<el.length; i++) {
+				el[i].innerText = '© The Village '+year+'. All rights reserved.';
+			}
+		} catch (e){
+			console.error("error hile updating copyright: ", e)
+		}
+	})()
+</script>
+
+
+</body>
+</html>

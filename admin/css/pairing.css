@@ -1,0 +1,146 @@
+#content{
+    background-color:#E6E6E6 ;
+}
+#header{
+    font-weight: 600;
+    margin-top: 20px;
+}
+.container{
+    padding-top: 20px;
+    padding-bottom: 20px;
+}
+#margin{
+    margin-top: 9px;
+}
+.bi{
+    font-size: 18px;
+    color: #01A9DB;
+}
+#percentage{
+    margin-left: 70px;
+}
+.col-md-2 a{
+    text-decoration-line: underline;
+    color:black;
+}
+#error-message{
+    position: fixed;
+    z-index: 9999;
+    top: 70px;
+    text-align: center;
+}
+.detail-block{
+    background-color: #f0f0f0;
+}
+
+.detail-block .btn-select{
+    width: 120px;
+    background-color:#3DCF99;
+    color:white;
+}
+.detail-block .btn-remove{
+    width: 120px;
+    background-color:#1C1C1C;
+    color:white;
+}
+.manual-btn-container{
+    float:right;
+    cursor: pointer;
+}
+.font-weight-thick{
+    font-weight: 500!important;
+}
+.hr1{
+    height: 1px;
+}
+.btn-select-manual{
+    text-decoration-line: underline;
+    color:blue;
+}
+.btn-plus{
+    color:blue;
+}
+.checkbox{
+    float:right;
+}
+#checkbox2{
+    margin-left: 10px;
+}
+#matches{
+    background-color: azure;
+}
+.modal-header a.close {
+    color:black;
+    position: absolute;
+    right: 25px;
+}
+#inthead{
+    font-size: 20px;
+    margin-left: 35px;
+}
+.modal-header{
+    background-color: #EDEAEA;
+}
+.modal-header .row{
+    padding:10px;
+}
+#matheading{
+    font-size: 17px;
+}
+#bold{
+    font-weight: 600;
+}
+.clickable {
+    cursor: pointer;
+}
+@media (min-width: 992px) {
+    .modal-lg {
+        max-width: 900px;
+    }
+}
+
+.modal .row.header {
+    font-weight: bold;
+    text-align: center;
+}
+.modal .row.section{
+    border-bottom: 2px solid #D8D8D8;
+}
+.modal .row.bordered > [class*='col-'] {
+    border-right: 1px solid #D8D8D8;
+    padding-bottom: 20px;
+}
+.modal .row.bordered > [class*='col-']:last-child {
+    border-right: none;
+}
+.matching{
+    color:#01A9DB;
+}
+.no-match{
+    color: #AAA;
+}
+#bold{
+    font-weight: 600;
+}
+
+.popover{
+    width:400px;
+    margin-right:160px;
+    padding-top: 10px;
+    padding-bottom: 5px;
+}
+.popover-body #pop-assign{
+    background-color: #3DCF99;
+    border:none;
+    margin-top: 8px;
+    width:100px;
+}
+.popover-body #pop-cancel{
+    background-color: darkgray;
+    color:black;
+    border:none;
+    margin-top: 8px;
+    margin-left: 10px;
+    width:100px;
+}
+

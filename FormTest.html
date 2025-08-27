@@ -1,0 +1,124 @@
+<html >
+<head>
+  <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.3.1/jquery.min.js"></script>
+  <title>User Login</title>
+
+  <script src="js/jquery.3.3.1.min.js"></script>
+  <script src="js/jquery-ui.min.js"></script>
+
+<script type="text/javascript">
+//var domain ='http://thevillageapi-929584598.us-east-2.elb.amazonaws.com/'
+var options = "";
+var email ="";
+
+function readCookie(name) {
+    var nameEQ = name + "=";
+    var ca = document.cookie.split(';');
+    for(var i=0;i < ca.length;i++) {
+        var c = ca[i];
+        while (c.charAt(0)==' ') c = c.substring(1,c.length);
+        if (c.indexOf(nameEQ) == 0) return c.substring(nameEQ.length,c.length);
+    }
+    return null;
+}
+
+
+$(document).ready(function(){
+  $.getJSON("http://thevillageapi-929584598.us-east-2.elb.amazonaws.com/gender", function(result){
+    $.each(result, function(i, field){
+      $("#GenderList").append('<option value = "'+field.Id+'">'+field.Gender+'</option>');
+    });
+  });
+
+//  $("#csrfdiv").append('<input value="'+readCookie('csrftoken')+'" type="hidden" name="csrftoken" id="hid"/>');
+
+
+  $("#viform").submit(function(e) {
+//    As you can see, the HTML hasn't really changed. However, the JavaScript is completely different:
+  //  function sendData(data) {
+      event.preventDefault();
+      var XHR = new XMLHttpRequest();
+      var urlEncodedData = "";
+      var urlEncodedDataPairs = [];
+
+      d=this;
+      var elements = d.elements;
+      // Turn the data object into an array of URL-encoded key/value pairs.
+      for(var i = 0 ; i < elements.length-1 ; i++){
+        var item = elements.item(i);
+        urlEncodedDataPairs.push(encodeURIComponent(item.name) + '=' + encodeURIComponent(item.value));
+        if(item.name == "email"){
+          email =  item.value;
+        }
+      }
+
+      // Setup our listener to process completed requests
+      XHR.onload = function () {
+
+      	// Process our return data
+      	if (XHR.status >= 200 && XHR.status < 300) {
+      		// Runs when the request is successful
+          $("#message").html('<b>Added '+email+'</b>')
+          alert("Yay You've been added".email)
+
+      	} else if (XHR.status >= 400 && XHR.status < 500) {
+      		// Runs when it's not
+          $("#message").html('<b>Email Already Used</b>')
+          alert(xhr.responseText);
+      	} else if (XHR.status >= 500) {
+      		// Runs when it's not
+          $("#message").html('<b>Form already submitted please re-visit the page and Try again</b>')
+          alert("Form already submitted please re-visit the page and Try again");
+      	} else{
+      		// Runs when it's not
+          $("#message").html('<b>Error Recieved</b>')
+          alert(xhr.responseText);
+      	}
+
+      };
+
+      XHR.onerror = function (e) {
+        $("#message").html('<b>Error Recieved</b>')
+        //alert("Error:".XHR.responseText);
+        //console.error(XHR.statusText);
+      };
+
+      // Combine the pairs into a single string and replace all %-encoded spaces to
+      // the '+' character; matches the behaviour of browser form submissions.
+      urlEncodedData = urlEncodedDataPairs.join('&').replace(/%20/g, '+');
+
+      // Set up our request
+      XHR.open('POST', 'https://api.thecaringvillage.org/auth');
+
+      // Add the required HTTP header for form data POST requests
+      XHR.setRequestHeader('Content-Type', 'application/x-www-form-urlencoded');
+
+      // Finally, send our data.
+      XHR.send(urlEncodedData);
+
+
+    });
+
+});
+</script>
+
+</head>
+
+<body>
+  <div id="message"></div>
+<div class="container">
+
+  <!--<form class="form-signin" method="POST" id="pform" action="http://thevillageapi-929584598.us-east-2.elb.amazonaws.com/villager">
+  -->
+  <form id="viform" class="form-signin" method="POST" action="https://api.thecaringvillage.org/auth">
+    <h2 class="form-signin-heading">Add Villager</h2>
+    <input class="form-control" type="email" required name="email" placeholder="UserName"><br/><br/>
+    <input class="form-control" type="password"  name="password" placeholder="*************"><br/><br/>
+    <div id='csrfdiv'></div>
+    <button type="submit" class="btn btn-lg btn-primary btn-block" type="submit">Sign in</button>
+  </form>
+
+</div>
+
+</body>
+</html>
